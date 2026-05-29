@@ -697,7 +697,7 @@ git push origin feature/amazing-feature
 |------|------|
 | GitHub Issues | [提交问题](https://github.com/your-repo/netsight-pro/issues) |
 | GitHub Discussions | [讨论区](https://github.com/your-repo/netsight-pro/discussions) |
-| 电子邮件 | support@netsight-pro.com |
+| 电子邮件 | asiacomk@gmail.com |
 
 ---
 
