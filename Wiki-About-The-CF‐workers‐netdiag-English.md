@@ -698,7 +698,7 @@ This project is licensed under the **GNU General Public License v3.0**.
 |---------|------|
 | GitHub Issues | [Submit Issue](https://github.com/your-repo/netsight-pro/issues) |
 | GitHub Discussions | [Discussions](https://github.com/your-repo/netsight-pro/discussions) |
-| Email | asiacomk@gmail.com |
+| Email | support@bjhr.space |
 
 ---
 
