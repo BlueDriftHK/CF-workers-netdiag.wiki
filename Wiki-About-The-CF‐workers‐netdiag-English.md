@@ -1,907 +1,604 @@
-# NetSight Pro Wiki
+# NetSight Pro · Aurora Network Diagnostics
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-3.5.0-blue?style=flat-square&logo=cloudflare" alt="Version">
-  <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare" alt="Cloudflare Workers">
-  <img src="https://img.shields.io/badge/License-GPLv3-red?style=flat-square&logo=gnu" alt="GPLv3 License">
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="PRs Welcome">
-</p>
+[![Cloudflare Worker](https://img.shields.io/badge/Cloudflare-Worker-F38020?logo=cloudflare)](https://workers.cloudflare.com/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-4.1--security-brightgreen)]()
 
----
+> **NetSight Pro** is a full-featured network diagnostic tool deployed on Cloudflare Workers. It offers **20+ diagnostic capabilities** including real‑time RTT monitoring, bandwidth speed tests, CPU benchmarking, WebSocket latency, TTFB breakdown, WebRTC leak detection, multi‑node comparison, and more. It supports three languages (English, Simplified Chinese, Traditional Chinese) and both light/dark themes.
 
-## 📚 Table of Contents
 
-- [Project Overview](#project-overview)
-- [Quick Start](#quick-start)
-- [Architecture Design](#architecture-design)
-- [Features](#features)
-- [API Documentation](#api-documentation)
-- [Deployment Guide](#deployment-guide)
-- [Configuration Guide](#configuration-guide)
-- [Security Features](#security-features)
-- [Changelog](#changelog)
-- [FAQ](#faq)
-- [Troubleshooting](#troubleshooting)
-- [Contributing Guide](#contributing-guide)
-- [License](#license)
+## 📋 Table of Contents
 
----
+- [Project Overview](#-project-overview)
+- [Feature Highlights](#-feature-highlights)
+- [Technical Architecture](#-technical-architecture)
+- [Quick Start](#-quick-start)
+- [Detailed Deployment Guide](#-detailed-deployment-guide)
+- [API Endpoint Documentation](#-api-endpoint-documentation)
+- [Usage Guide](#-usage-guide)
+- [Configuration & Customization](#-configuration--customization)
+- [Security](#-security)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+- [FAQ](#-faq)
 
-## Project Overview
 
-### Introduction
+## 📖 Project Overview
 
-**NetSight Pro** is a professional-grade network diagnostic tool deployed on Cloudflare Workers edge nodes. Leveraging Cloudflare's global network of 300+ data centers, it provides real-time network monitoring, multi-dimensional performance testing, and comprehensive security protocol detection.
+### Description
 
-**Current Version**: v3.5.0 | **Last Updated**: 2026-06-11
+NetSight Pro is a modern, single‑page application built specifically for the Cloudflare Workers environment. It provides a beautiful glass‑morphism interface that wraps complex network diagnostic capabilities into simple one‑click test buttons. It is ideal for developers, system administrators, and end‑users who need to quickly assess network quality, identify bottlenecks, and verify security configurations.
 
-### Core Features
+### Version Information
 
-| Feature | Description |
-|---------|-------------|
-| ⚡ **Edge Deployment** | Based on Cloudflare Workers, global low-latency response (<10ms) |
-| 📡 **Real-time Monitoring** | Automatic RTT measurement every 2 seconds with Canvas trend chart |
-| 🛠️ **8+ Diagnostic Tools** | Bandwidth test, CPU benchmark, WebSocket, concurrent test, stream test |
-| 🔒 **Security Detection** | TLS version, cipher suites, ECH status, HSTS, ALPN negotiation |
-| 🌍 **Geolocation** | Edge node and client location tracking with distance calculation |
-| 🎨 **Aurora Theme** | Glassmorphism effect, dynamic gradient background, modern UI |
-| 🌐 **Multi-language** | Simplified Chinese, Traditional Chinese, English auto-detection |
-| 🛡️ **Enterprise Security** | IP rate limiting, dynamic CSP nonce, HSTS, security headers |
+- **Current Version**: 4.1-security
+- **License**: MIT
+- **Last Updated**: August 2026
 
-### Technology Stack
 
-| Technology | Purpose | Version |
-|------------|---------|---------|
-| Cloudflare Workers | Edge computing runtime | 2024-12-01 |
-| WebSocket API | Real-time bidirectional communication | RFC 6455 |
-| Canvas API | Real-time chart rendering | HTML5 |
-| Web Crypto API | Random data generation | W3C |
-| ReadableStream | Streaming data transfer | WHATWG |
-| Fetch API | HTTP request handling | WHATWG |
+## ✨ Feature Highlights
 
-### Browser Compatibility
+| Category | Feature | Description |
+|----------|---------|-------------|
+| 📡 **Network Quality** | Real‑time RTT Monitoring | HEAD requests every 2s, trend chart, jitter & packet loss calculation |
+| | Download/Upload Speed Test | Multi‑size downloads and uploads, average speed calculation |
+| | Concurrent Download Test | Simulates 4/6/8 parallel requests |
+| | Stream Throughput | Streaming large files (up to 10MB) to test sustained throughput |
+| | TTFB Breakdown | DNS, TCP, TLS, Waiting, Download timings |
+| 🔒 **Security & Protocols** | HTTP/2 / HTTP/3 Detection | Protocol version, ALPN information |
+| | TLS Information | Version, cipher suite, ECH status |
+| | Client Fingerprints | JA3 / JA4 fingerprints |
+| | Bot Score | Cloudflare Bot Management score |
+| 🌍 **IP & Location** | Dual‑stack IP Detection | Both IPv4 and IPv6 addresses |
+| | Geolocation | Via ipapi.co (city, country, ISP) |
+| | Distance Calculation | Straight‑line distance from client to Cloudflare edge |
+| | IP Fraud Score | Scamalytics API – proxy/VPN/Tor/hosting detection |
+| 💻 **Client Environment** | Hardware Info | Screen, CPU cores, timezone, language, platform |
+| | WebRTC Leak Detection | Detects local/public IP leaks via WebRTC |
+| | Streaming Service Connectivity | Netflix/Disney+/YouTube/ChatGPT reachability |
+| 📊 **Comparison & History** | Multi‑node Comparison | Parallel latency tests against multiple Worker nodes |
+| | Speed History | Stores last 5 records (requires KV) |
+| | API Usage Stats | Endpoint call counts (requires KV) |
+| 🎨 **User Interaction** | One‑click Report Copy | Generates plain‑text diagnostic report |
+| | Theme Switching | Dark / Light / System auto |
+| | Language Switching | English / 简体中文 / 繁體中文 |
 
-| Browser | Minimum Version | Status |
-|---------|-----------------|--------|
-| Chrome | 80+ | ✅ Full Support |
-| Firefox | 75+ | ✅ Full Support |
-| Safari | 13.1+ | ✅ Full Support |
-| Edge | 80+ | ✅ Full Support |
 
----
+## 🧱 Technical Architecture
 
-## Quick Start
+### Backend (Cloudflare Worker)
 
-### Online Demo
+| Component | Technology |
+|-----------|------------|
+| Runtime | Cloudflare Workers (V8 engine) |
+| Language | JavaScript (ES2020) |
+| Storage | Optional KV (`SPEED_HISTORY` / `CACHE_KV`) |
+| API Style | RESTful (JSON / binary streams) |
+| Concurrency Control | Custom `pLimit` function |
+| Rate Limiting | In‑memory Map (per‑isolate), can be extended to KV/DO |
+| Security Headers | HSTS, X‑Frame‑Options, CSP, CORS whitelist |
 
-#### Option 1: Static Demo (Frontend Only)
+### Frontend (Native SPA)
 
-```bash
-# Download demo HTML file
-wget https://raw.githubusercontent.com/BlueDriftHK/CF-workers-netdiag/main/index.html
+| Component | Technology |
+|-----------|------------|
+| Framework | Pure vanilla JavaScript (no third‑party dependencies) |
+| Charts | Canvas 2D – real‑time line chart |
+| WebSocket | Native WebSocket API (`wss://`) |
+| Responsive | CSS Grid + Flexbox |
+| Storage | localStorage (language / theme preferences) |
 
-# Open in browser
-open index.html
-```
+### External Service Dependencies
 
-#### Option 2: Deploy to Cloudflare Workers
+| Service | Purpose |
+|---------|---------|
+| ipapi.co | Geolocation, ISP info |
+| api4.ipify.org / api6.ipify.org | IPv4 / IPv6 detection |
+| ipv4.icanhazip.com / ip4.seeip.org | IPv4 fallback |
+| scamalytics.com | IP fraud scoring |
+| Google Fonts (Inter) | Typography |
+| Font Awesome 6 | Icon library |
+
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+| Requirement | Description | Mandatory |
+|-------------|-------------|-----------|
+| Cloudflare Account | To deploy Worker | ✅ Yes |
+| Custom Domain (optional) | For branded access | ❌ No |
+| Node.js 16+ | For Wrangler CLI | ❌ No (Dashboard works too) |
+
+### One‑Minute Deployment
 
 ```bash
 # 1. Install Wrangler CLI
 npm install -g wrangler
 
-# 2. Login to Cloudflare
-wrangler login
-
-# 3. Clone the project
+# 2. Clone the repository
 git clone https://github.com/BlueDriftHK/CF-workers-netdiag.git
 cd CF-workers-netdiag
 
-# 4. Deploy (note: the core file is _workers.js)
-wrangler deploy --main _workers.js
+# 3. Log in to Cloudflare
+wrangler login
+
+# 4. Create KV (optional but recommended)
+wrangler kv:namespace create "SPEED_HISTORY"
+
+# 5. Configure wrangler.toml (fill in KV ID and account ID)
+
+# 6. Publish
+wrangler publish
 ```
 
-### Minimal Deployment Configuration
+After deployment, visit `https://your-worker-name.your-subdomain.workers.dev` to start using it.
 
-**wrangler.toml**
+
+## 🛠️ Detailed Deployment Guide
+
+### Method 1: Using Wrangler CLI (Recommended)
+
+#### Step 1: Install Wrangler
+```bash
+npm install -g wrangler
+```
+
+#### Step 2: Clone the project
+```bash
+git clone https://github.com/BlueDriftHK/CF-workers-netdiag.git
+cd CF-workers-netdiag
+```
+
+#### Step 3: Log in to Cloudflare
+```bash
+wrangler login
+```
+A browser window will open for Cloudflare authorization.
+
+#### Step 4: Create KV Namespace (optional but recommended)
+Used to store speed test history and usage statistics:
+```bash
+wrangler kv:namespace create "SPEED_HISTORY"
+```
+Example output:
+```
+🌀 Creating namespace with title "netsight-pro-SPEED_HISTORY"
+✨ Success! Worker KV namespace created:
+{ binding: "SPEED_HISTORY", id: "abc123def456" }
+```
+
+For static asset caching, you may also create:
+```bash
+wrangler kv:namespace create "CACHE_KV"
+```
+
+#### Step 5: Configure `wrangler.toml`
+Create or edit `wrangler.toml` in the project root:
+
 ```toml
 name = "netsight-pro"
-main = "_workers.js"
-compatibility_date = "2024-12-01"
+type = "javascript"
+account_id = "YOUR_ACCOUNT_ID"   # Get from Cloudflare Dashboard > Workers & Pages > Overview
+workers_dev = true
 
-# Optional: custom domain
-# routes = [
-#   { pattern = "diagnostics.your-domain.com", custom_domain = true }
-# ]
+# Bind SPEED_HISTORY KV
+[[kv_namespaces]]
+binding = "SPEED_HISTORY"
+id = "abc123def456"
+
+# Optional: bind CACHE_KV for static assets
+# [[kv_namespaces]]
+# binding = "CACHE_KV"
+# id = "your-cache-kv-id"
+
+# Environment variables (optional)
+[vars]
+ALLOWED_ORIGINS = "https://yourdomain.com,https://another.com"
 ```
 
-### Command Line Testing
-
+#### Step 6: Publish the Worker
 ```bash
-# Health check
-curl https://your-worker.dev/health
-
-# Bandwidth test (100KB)
-curl https://your-worker.dev/speedtest?size=102400
-
-# CPU performance test (500k iterations)
-curl https://your-worker.dev/cpu-test?n=500000
-
-# HTTP/2 detection
-curl https://your-worker.dev/http2-test
-
-# Concurrent test (4 concurrent, 2KB data)
-curl https://your-worker.dev/concurrent-test?count=4&size=2048
-
-# Stream test (1MB)
-curl https://your-worker.dev/stream-test?size=1048576
+wrangler publish
 ```
+After a few seconds, you will see a `.workers.dev` subdomain.
 
----
+#### Step 7: (Optional) Add Custom Domain
+In Cloudflare Dashboard → Workers & Pages → select your Worker → "Triggers" → "Custom domains" → add and configure DNS.
 
-## Architecture Design
-
-### System Architecture Diagram
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        User Browser                         │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
-│  │ Aurora UI   │  │Canvas Chart │  │ 8 Diagnostic Tools  │ │
-│  └─────────────┘  └─────────────┘  └─────────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼ HTTPS / WSS
-┌─────────────────────────────────────────────────────────────┐
-│                   Cloudflare Workers Edge                    │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │                   Router Handler                      │   │
-│  │  /health │ /speedtest │ /cpu-test │ /ws-test │ ...  │   │
-│  └─────────────────────────────────────────────────────┘   │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
-│  │Rate Limiter │  │Security Headers│ │      CORS          │ │
-│  │ (60/min)    │  │ (CSP/HSTS)     │ │  (Cross-Origin)    │ │
-│  └─────────────┘  └─────────────┘  └─────────────────────┘ │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │                  External APIs                       │   │
-│  │  ip-api.com │ ipify.org │ 4.ipify.org │ 6.ipify.org │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Data Flow
-
-```
-1. User Request → Worker Router → Rate Limit Check → Security Headers → Response
-2. API Request → Parameter Validation → Business Logic → Response
-3. WebSocket → Upgrade Connection → 30s Heartbeat → Message Processing
-4. Real-time Monitoring → Periodic HEAD Request → RTT Calculation → Canvas Update
-5. Geolocation → Parse cf Object → Call ip-api.com → Display Location
-```
-
----
-
-## Features
-
-### 1. Real-time Latency Monitoring
-
-**Description**: Automatically sends HEAD requests to the Worker every 2 seconds, calculates RTT, and updates the chart in real-time.
-
-**Technical Implementation**:
-- Frontend uses `setInterval` + `performance.now()` for precise measurement
-- Backend responds to HEAD requests without body for minimal overhead
-- Canvas draws real-time trend chart with 40 historical data points
-- Automatically calculates min RTT, max RTT, and jitter
-
-**Quality Score Standard**:
-
-| RTT Range | Quality Level | Color |
-|-----------|---------------|-------|
-| < 30ms | Excellent | Green |
-| 30-60ms | Good | Cyan |
-| 60-100ms | Average | Yellow |
-| 100-200ms | Poor | Orange |
-| > 200ms | Very Poor | Red |
-
-### 2. Bandwidth Speed Test
-
-**Description**: Tests download speed for files of various sizes (100KB, 500KB, 2MB).
-
-**Parameter Limits**:
-- Minimum: 102,400 bytes (100KB)
-- Maximum: 5,242,880 bytes (5MB)
-
-**Response**: Returns `application/octet-stream` type random binary data
-
-### 3. CPU Performance Test
-
-**Description**: Performs intensive mathematical calculations (square root, sine functions) and returns operations per millisecond.
-
-**Parameter Limits**:
-- Minimum: 100,000 iterations
-- Maximum: 2,000,000 iterations
-
-**Response Example**:
-```json
-{
-  "duration": 45,
-  "iterations": 500000,
-  "opsMs": 11111.11,
-  "result": "12345678"
-}
-```
-
-### 4. WebSocket Test
-
-**Description**: Establishes WebSocket connection, performs ping-pong latency test with 30-second heartbeat keep-alive.
-
-**Message Format**:
-
-| Type | Direction | Format |
-|------|-----------|--------|
-| ping | C→S | `{"type":"ping","timestamp":1704067200000}` |
-| pong | S→C | `{"type":"pong","timestamp":1704067200000,"echoTime":1704067200000}` |
-| close | C→S | `{"type":"close"}` |
-
-### 5. HTTP/2 + Early Hints Detection
-
-**Description**: Detects HTTP/2/3 support, TLS version, and Early Hints status of the current connection.
-
-**Response Example**:
-```json
-{
-  "http2": true,
-  "http3": false,
-  "protocol": "HTTP/2",
-  "tlsVersion": "TLSv1.3",
-  "earlyHints": true,
-  "supportsEarlyHints": true,
-  "alpn": "h2"
-}
-```
-
-### 6. Concurrent Test
-
-**Description**: Simulates multiple concurrent requests to test server concurrency handling. Uses internal `pLimit(4)` to limit concurrency.
-
-**Parameter Limits**:
-- count: Maximum 16
-- size: Maximum 64KB
-
-**Response Example**:
-```json
-[
-  { "index": 0, "size": 2048, "duration": 12 },
-  { "index": 1, "size": 2048, "duration": 14 },
-  { "index": 2, "size": 2048, "duration": 11 },
-  { "index": 3, "size": 2048, "duration": 13 }
-]
-```
-
-### 7. Stream Test
-
-**Description**: Uses ReadableStream API to stream large files for throughput testing. Each chunk is 64KB.
-
-**Parameter Limits**:
-- Minimum: 131,072 bytes (128KB)
-- Maximum: 10,485,760 bytes (10MB)
-
-### 8. DNS Resolution Test
-
-**Description**: Tests DNS resolution time for common domains.
-
-**Test Domains**:
-- Cloudflare (cloudflare.com)
-- Google (google.com)
-- GitHub (github.com)
-
----
-
-## API Documentation
-
-### Endpoint Summary
-
-| Endpoint | Method | Parameters | Limits | Rate Limited | Description |
-|----------|--------|------------|--------|--------------|-------------|
-| `/health` | GET | - | - | ❌ | Health check |
-| `/speedtest` | GET | `size` | ≤ 5MB | ✅ | Bandwidth test |
-| `/cpu-test` | GET | `n` | ≤ 2M | ✅ | CPU benchmark |
-| `/ws-test` | WS | - | - | ✅ | WebSocket test |
-| `/http2-test` | GET | - | - | ✅ | HTTP/2 detection |
-| `/concurrent-test` | GET | `count`, `size` | count≤16, size≤64KB | ✅ | Concurrent test |
-| `/stream-test` | GET | `size` | ≤ 10MB | ✅ | Stream test |
-| `/` | GET | - | - | ❌ | Main dashboard |
-
-### Detailed Specifications
-
-#### GET /health
-
-**Response**:
-```json
-{
-  "status": "ok",
-  "timestamp": 1704067200000,
-  "version": "3.5",
-  "uptime": "unknown"
-}
-```
-
-#### GET /speedtest
-
-**Request Parameters**
-
-| Parameter | Type | Default | Maximum | Description |
-|-----------|------|---------|---------|-------------|
-| size | number | 102400 | 5242880 | Data size in bytes |
-
-**Response**
-- Content-Type: `application/octet-stream`
-- Body: Cryptographically secure random binary data (using Web Crypto API)
-
-#### GET /cpu-test
-
-**Request Parameters**
-
-| Parameter | Type | Default | Maximum | Description |
-|-----------|------|---------|---------|-------------|
-| n | number | 500000 | 2000000 | Number of iterations |
-
-**Response**:
-```json
-{
-  "duration": 45,
-  "iterations": 500000,
-  "opsMs": 11111.11,
-  "result": "12345678"
-}
-```
-
-#### WebSocket /ws-test
-
-**Upgrade Requirement**: Requires `Upgrade: websocket` header
-
-**Protocol**:
-```javascript
-// Client sends ping
-ws.send(JSON.stringify({ type: 'ping', timestamp: Date.now() }));
-
-// Server responds with pong
-ws.onmessage = (event) => {
-  const data = JSON.parse(event.data);
-  // { type: 'pong', timestamp: 1704067200000, echoTime: 1704067200000 }
-};
-
-// Client closes connection
-ws.send(JSON.stringify({ type: 'close' }));
-```
-
-#### GET /http2-test
-
-**Response**:
-```json
-{
-  "http2": true,
-  "http3": false,
-  "protocol": "HTTP/2",
-  "tlsVersion": "TLSv1.3",
-  "earlyHints": true,
-  "supportsEarlyHints": true,
-  "alpn": "h2"
-}
-```
-
----
-
-## Deployment Guide
-
-### Prerequisites
-
-- [x] Cloudflare account
-- [x] Domain (optional, can use `workers.dev` subdomain)
-- [x] Node.js 18+ and npm (for Wrangler CLI)
-
-### Option 1: Wrangler CLI (Recommended)
-
-```bash
-# Install Wrangler
-npm install -g wrangler
-
-# Login to Cloudflare
-wrangler login
-
-# Clone the project
-git clone https://github.com/BlueDriftHK/CF-workers-netdiag.git
-cd CF-workers-netdiag
-
-# Deploy (note: core file is _workers.js)
-wrangler deploy --main _workers.js
-
-# Access your Worker
-# https://your-worker-name.your-subdomain.workers.dev
-```
-
-### Option 2: Cloudflare Dashboard
+### Method 2: Using Cloudflare Dashboard
+For users who prefer not to install Node.js:
 
 1. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com/)
-2. Navigate to **Workers & Pages** → **Create application**
-3. Select **Create Worker**
-4. Copy and paste the entire content of `_workers.js` into the editor
-5. Click **Save and Deploy**
-6. (Optional) Bind a custom domain in the **Triggers** tab
+2. Click "Workers & Pages" → "Create Application" → "Create Worker"
+3. Copy the entire `worker.js` code into the editor
+4. In "Settings" → "Variables", add KV namespace bindings:
+   - Variable name: `SPEED_HISTORY`
+   - Value: select an existing KV namespace
+5. Add `ALLOWED_ORIGINS` environment variable if needed
+6. Click "Save and Deploy"
 
-### Option 3: One-Click Deploy
+### Environment Variables & KV Bindings
 
-[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/BlueDriftHK/CF-workers-netdiag)
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ALLOWED_ORIGINS` | Env var | No | Comma‑separated list of allowed Origins for CORS. If empty, only same‑origin is allowed. |
+| `SPEED_HISTORY` | KV binding | No | Stores speed history and usage stats. If not bound, those features gracefully degrade. |
+| `CACHE_KV` | KV binding | No | Caches static assets (`/static/*`). Falls back to Cache API if not bound. |
 
-### Option 4: Git Deployment (Pages)
 
-```bash
-# Clone the repository
-git clone https://github.com/BlueDriftHK/CF-workers-netdiag.git
+## 📌 API Endpoint Documentation
 
-# Enter directory
-cd CF-workers-netdiag
+### Common Notes
+- **Response format**: JSON (except `/`, `/speedtest`, `/stream-test`, `/ws-test`)
+- **Security headers**: All responses include HSTS, X‑Frame‑Options, CSP, etc.
+- **CORS**: Supported (requires `ALLOWED_ORIGINS`)
+- **Rate limiting**: 60 requests per IP per minute for non‑static paths
 
-# Deploy to Cloudflare Pages (requires GitHub connection)
-# Or use Wrangler deployment
-wrangler deploy --main _workers.js
-```
+### Endpoint List
 
-### Custom Domain
+| Endpoint | Method | Parameters | Description | Response |
+|----------|--------|------------|-------------|----------|
+| `/` | GET | - | Main diagnostic page | `text/html` |
+| `/health` | GET | - | Health check | `{ status, timestamp, version }` |
+| `/speedtest` | GET | `size` (1~5MB) | Download speed test | `application/octet-stream` |
+| `/upload-test` | POST | Binary body | Upload speed test (max 10MB) | `{ bytes, duration, speedMbps }` |
+| `/cpu-test` | GET | `n` (1~500k) | CPU benchmark | `{ duration, iterations, opsMs, result }` |
+| `/dns-proxy` | GET | `url` | DNS proxy test (whitelisted domains only) | `{ time, status }` |
+| `/ws-test` | GET | - | WebSocket handshake | WebSocket connection |
+| `/http2-test` | GET | - | HTTP/2/3, TLS detection | `{ http2, http3, protocol, tlsVersion, earlyHints, alpn }` |
+| `/concurrent-test` | GET | `count` (1~16), `size` (1~64KB) | Concurrent download test | `[{ index, size, duration }]` |
+| `/stream-test` | GET | `size` (1~10MB) | Streaming throughput | `application/octet-stream` |
+| `/api/log-speed` | POST | `{ avgSpeed, results }` | Log speed test result to KV | `{ ok }` |
+| `/api/speed-history` | GET | `limit` (1~20) | Query speed history | `[{ timestamp, avgSpeed, results, colo, asn }]` |
+| `/api/usage-stats` | GET | - | Query usage statistics | `{ totalRequests, endpoints }` |
+| `/api/ip-fraud` | GET | - | IP fraud score | `{ score, isProxy, isVpn, isTor, isHosting, riskLevel }` |
+| `OPTIONS` | OPTIONS | - | CORS preflight | Empty body |
 
-Add to `wrangler.toml`:
+### Endpoint Details
 
-```toml
-routes = [
-  { pattern = "diagnostics.your-domain.com", custom_domain = true }
-]
-```
+#### `GET /speedtest`
+Generates random bytes of specified size for download speed measurement.
+- **Parameters**: `size` (integer, 1–5,242,880 bytes, default 102,400)
+- **Restrictions**: Same‑origin only
+- **Response**: `application/octet-stream`
 
-Or bind a custom domain in the Cloudflare Dashboard Worker triggers page.
-
----
-
-## Configuration Guide
-
-### Configurable Parameters
-
-| Parameter | Location | Default | Description |
-|-----------|----------|---------|-------------|
-| Default language | `defaultLang` | `'zh-CN'` | Options: `'en'`, `'zh-TW'` |
-| RTT interval | `setTimeout(testRtt, ...)` | `2000` ms | Monitoring frequency |
-| Chart points | `MAX_RTT_POINTS` | `40` | Historical data points |
-| Rate limit threshold | `maxRequests` | `60` | Requests per minute |
-| Rate limit window | `windowMs` | `60000` ms | Time window in ms |
-| Concurrency limit | `pLimit(concurrency)` | `4` | Maximum concurrent tasks |
-
-### Rate Limiting Configuration
-
-Edit the `isRateLimited()` call in `_workers.js`:
-
-```javascript
-// Stricter limit (30 requests/minute)
-if (isRateLimited(clientIp, 30)) { ... }
-
-// Looser limit (100 requests/minute)
-if (isRateLimited(clientIp, 100)) { ... }
-
-// Different time window (30 requests/10 seconds)
-if (isRateLimited(clientIp, 30, 10000)) { ... }
-```
-
-### Parameter Limit Configuration
-
-| Endpoint | Code Line | Parameter | Default Limit | Modifiable Range |
-|----------|-----------|-----------|---------------|------------------|
-| `/speedtest` | ~181 | `size` | 5 MB | ≤ 10 MB |
-| `/cpu-test` | ~199 | `n` | 2,000,000 | ≤ 5,000,000 |
-| `/concurrent-test` | ~289 | `count` | 16 | ≤ 32 |
-| `/concurrent-test` | ~289 | `size` | 64 KB | ≤ 256 KB |
-| `/stream-test` | ~342 | `size` | 10 MB | ≤ 25 MB |
-
-### Security Headers Configuration
-
-```javascript
-const SECURITY_HEADERS = {
-  'content-security-policy': "default-src 'self'; script-src 'self' 'nonce-{random}' ...",
-  'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
-  'x-frame-options': 'DENY',
-  'x-content-type-options': 'nosniff',
-  'x-xss-protection': '1; mode=block',
-  'referrer-policy': 'strict-origin-when-cross-origin'
-};
-```
-
-### KV Cache Configuration (Optional)
-
-```toml
-# wrangler.toml
-kv_namespaces = [
-  { binding = "CACHE_KV", id = "your-kv-namespace-id" }
-]
-```
-
----
-
-## Security Features
-
-### Rate Limiting Protection
-
-- **Granularity**: IP level (based on `cf-connecting-ip` header)
-- **Threshold**: 60 requests per minute
-- **Over-limit Response**: `429 Too Many Requests`
-- **Retry Header**: `Retry-After: 60`
-- **Cleanup Mechanism**: On-demand random sampling cleanup (~1% probability)
-
-### Security Response Headers
-
-| Header | Value | Protection |
-|--------|-------|-------------|
-| Content-Security-Policy | Dynamic nonce + whitelist | XSS, data injection |
-| Strict-Transport-Security | max-age=31536000; includeSubDomains; preload | HTTPS downgrade |
-| X-Frame-Options | DENY | Clickjacking |
-| X-Content-Type-Options | nosniff | MIME type sniffing |
-| X-XSS-Protection | 1; mode=block | XSS attacks |
-| Referrer-Policy | strict-origin-when-cross-origin | Information leakage |
-
-### CSP Policy Details
-
-```http
-Content-Security-Policy: default-src 'self'; 
-  script-src 'self' 'nonce-{random}' https://cdnjs.cloudflare.com https://fonts.googleapis.com; 
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
-  font-src 'self' https://fonts.gstatic.com; 
-  connect-src 'self' https://ipapi.co https://api4.ipify.org https://api6.ipify.org; 
-  img-src 'self' data:;
-```
-
-### Parameter Limits
-
-| Endpoint | Parameter | Limit | Protection Purpose |
-|----------|-----------|-------|---------------------|
-| `/speedtest` | size | ≤ 5MB | Prevent bandwidth exhaustion |
-| `/cpu-test` | n | ≤ 2,000,000 | Prevent CPU resource exhaustion |
-| `/concurrent-test` | count | ≤ 16 | Prevent connection exhaustion |
-| `/concurrent-test` | size | ≤ 64KB | Prevent memory exhaustion |
-| `/stream-test` | size | ≤ 10MB | Prevent bandwidth exhaustion |
-
-### Concurrency Control
-
-Built-in `pLimit(4)` concurrency limiter ensures no more than 4 tasks are processed simultaneously:
-
-```javascript
-const limit = pLimit(4);
-const promises = [];
-for (let i = 0; i < count; i++) {
-  promises.push(limit(async () => {
-    // Test logic
-  }));
+#### `POST /upload-test`
+Accepts request body and calculates upload speed.
+- **Restrictions**: Max 10MB, same‑origin only
+- **Response**:
+```json
+{
+  "bytes": 262144,
+  "duration": 123,
+  "speedMbps": 17.05
 }
-await Promise.all(promises);
 ```
 
-### Data Privacy
+#### `GET /cpu-test`
+Performs CPU‑intensive math (`Math.sqrt(i) * Math.sin(i)`) to benchmark compute performance.
+- **Parameters**: `n` (iterations, 1–500,000, default 500,000)
+- **Rate limit**: 3 per minute per IP
+- **Response**:
+```json
+{
+  "duration": 45.2,
+  "iterations": 500000,
+  "opsMs": 11061.95,
+  "result": "12345678"
+}
+```
 
-| Data Type | Collected | Storage | Retention |
-|-----------|-----------|---------|-----------|
-| Client IP | ✅ Temporary | Memory Map | 60 seconds |
-| Request timestamp | ✅ Temporary | Memory Map | 60 seconds |
-| Geolocation | ✅ Temporary | Variable | Cleared after request |
-| User data | ❌ Not collected | - | - |
-| Cookies | ❌ Not collected | - | - |
+#### `GET /dns-proxy`
+Sends a HEAD request to the target domain and measures response time.
+- **Parameters**: `url` (required, e.g., `https://cloudflare.com`)
+- **Whitelist**: Only `cloudflare.com`, `google.com`, `github.com` and their subdomains are allowed
+- **Response**: `{ time: 45, status: 200 }` or `{ time: 45, status: null, error: 'fetch failed' }`
 
----
+#### `GET /ws-test`
+Establishes a WebSocket connection for ping/pong latency measurement.
+- **Behavior**:
+  - Server sends ping every 30 seconds
+  - Client must reply with pong, otherwise considered timeout
+  - Max connection lifetime: 5 minutes
+- **Restrictions**: Requires `Upgrade: websocket` header, same‑origin only
 
-## Changelog
+#### `GET /http2-test`
+Reads `request.cf` to return protocol details.
+- **Response**:
+```json
+{
+  "http2": true,
+  "http3": false,
+  "protocol": "HTTP/2",
+  "tlsVersion": "TLSv1.3",
+  "earlyHints": true,
+  "supportsEarlyHints": true,
+  "alpn": "h2"
+}
+```
 
-### v3.5.0 (2026-06-11)
+#### `GET /concurrent-test`
+Launches multiple concurrent requests, each downloading random data and measuring duration.
+- **Parameters**: `count` (1–16, default 4), `size` (1–65,536 bytes, default 1,024)
+- **Internal concurrency**: Limited by `pLimit(4)`
+- **Response**: `[{ index: 0, size: 1024, duration: 12 }, ...]`
 
-**Security Improvements**:
-- ✨ **Rate Limiting Cleanup Optimization**: Changed from `setInterval` to on-demand random sampling (~1% probability)
-- 🔒 **CSP Enhancement**: Dynamic nonce with new random value per page refresh
-- 🐛 **Security Fix**: Fixed potential race condition with global scope async operations
-- 💓 **WebSocket Security**: Enhanced heartbeat mechanism to prevent idle connection timeouts
+#### `GET /stream-test`
+Generates random data progressively via ReadableStream to simulate large file download.
+- **Parameters**: `size` (1–10,485,760 bytes, default 1,048,576)
+- **Response**: `application/octet-stream` with `Content-Length`
 
-**Performance Optimizations**:
-- ⚡ Rate limiting cleanup no longer uses timers, reducing Worker resource usage
-- ⚡ Memory cleanup is more efficient, preventing memory leaks
+#### `POST /api/log-speed`
+Stores a speed test record in KV (key: `speed:${timestamp}`), keeping only the most recent 5.
+- **Request body**: `{ avgSpeed: number, results: [{ sizeKB, speed }] }`
+- **Restrictions**: Max 10KB, same‑origin only
 
-### v3.3.0 (2026-05-28)
+#### `GET /api/ip-fraud`
+Queries Scamalytics API for IP risk data.
+- **Response**:
+```json
+{
+  "score": 15,
+  "isProxy": false,
+  "isVpn": false,
+  "isTor": false,
+  "isHosting": false,
+  "riskLevel": "low"
+}
+```
+- **On failure**: Returns 503
 
-**New Features**:
-- ✨ Health check endpoint `/health`
-- ✨ IP-level rate limiting protection (60 requests/minute)
-- ✨ Complete security response headers (CSP, HSTS, X-Frame-Options)
-- ✨ WebSocket 30-second heartbeat mechanism
 
-**Optimizations**:
-- ⚡ Concurrent test added 4-concurrency limiter `pLimit(4)`
-- ⚡ Stream test uses microtasks instead of setTimeout
-- ⚡ Static resource cache layering (24h/7d)
-- ⚡ Parameter upper limit protection for all test endpoints
+## 🖱️ Usage Guide
 
-**Fixes**:
-- 🐛 Fixed `event` variable scope issue
-- 🐛 Fixed `event.waitUntil` undefined error
-- 🐛 Fixed WebSocket timeout handling
+### Main Interface Layout
 
-### v3.2.0 (2026-05-20)
+1. **Header**: Logo, theme toggle, language switcher
+2. **Hero Card**: IPv4/IPv6 addresses, edge node, worker time, live status indicator
+3. **RTT Monitoring Card**:
+   - Four large numbers: Current RTT, Jitter, Min RTT, Max RTT
+   - Dynamic line chart (Canvas)
+   - Four quality metrics: Connection Quality, Network Stability, Sample Count, Packet Loss Rate
+4. **Security & Protocol Card**: Data center indicator, risk level, ASN, protocol, TLS version, cipher suite, ECH, compression, HTTP/2 status, Bot score, JA3/JA4 fingerprints
+5. **Location Cards** (two columns):
+   - Left: Edge location (city/coordinates/ISP)
+   - Right: Real IP location (with distance and fraud score table)
+6. **Hardware Info Strip**: Screen, CPU cores, timezone, language, platform
+7. **Diagnostic Tool Set**: 12 test buttons
+8. **History & Statistics**: Speed history table, usage stats
+9. **Footer**: RAY ID, client IP, copy report button
 
-**New Features**:
-- ✨ Aurora theme UI complete upgrade
-- ✨ Real-time latency monitoring module occupies full row
-- ✨ Min/max RTT statistics
-- ✨ Quality metrics expanded (4-column layout)
-- ✨ Real client IP geolocation query
+### Diagnostic Tools – Quick Reference
 
-**Optimizations**:
-- ⚡ Responsive layout optimization
-- ⚡ Card hover animation enhancement
+| Button | Test | Typical Output |
+|--------|------|----------------|
+| **Packet Loss** | 10 consecutive HEAD requests | Loss percentage (0% = no loss) |
+| **Bandwidth** | Downloads 100KB, 500KB, 2MB sequentially | Speeds per size + average |
+| **DNS** | Loads favicons from Cloudflare/Google/GitHub | Resolution times per domain (ms) |
+| **CPU** | 500,000 math operations | ops/ms and total duration |
+| **WebSocket** | 5 ping/pong exchanges over WebSocket | Average/min/max latency |
+| **Concurrent** | 4/6/8 parallel requests | Average duration per concurrency level |
+| **Stream** | Streams 128KB, 512KB, 2MB | Throughput per size (Mbps) |
+| **Streaming Connectivity** | Loads favicons from Netflix/Disney+/YouTube/ChatGPT | ✅/❌ for each service |
+| **Multi‑Node Compare** | Enter node URLs, parallel test | Latency comparison table |
+| **WebRTC Leak** | Creates RTCPeerConnection, gathers ICE candidates | Local/Public IPs (if any) |
+| **TTFB Analysis** | PerformanceObserver captures `/health` request phases | Bar chart: DNS/TCP/TLS/Wait/Download |
+| **Upload Speed** | Uploads 256KB, 1MB, 2MB sequentially | Speeds per size + average |
 
-### v3.1.0 (2026-05-15)
+### Generating a Diagnostic Report
 
-**New Features**:
-- ✨ Complete multi-language support (Simplified/Traditional Chinese, English)
-- ✨ Canvas real-time chart rendering
-- ✨ Local storage language preference
-- ✨ Security protocol detection enhancement (ECH, ALPN)
+Click the **"Copy Report"** button at the bottom. A plain‑text report is generated containing:
+- Timestamp, edge node, client IP, RAY ID
+- Current RTT, jitter, min/max RTT, quality/stability/loss rate
+- Protocol, TLS version, cipher suite, ECH, compression, HTTP/2, Bot score
+- Edge and client locations, ISP
+- IP risk information (if loaded)
 
-### v3.0.0 (2026-05-10)
+### Multi‑Node Comparison
 
-**New Features**:
-- ✨ Brand new blue theme UI
-- ✨ Real-time RTT monitoring (automatic measurement every 2 seconds)
-- ✨ Multi-tier bandwidth test (100KB/500KB/2MB)
-- ✨ CPU performance test (intensive math operations)
-- ✨ WebSocket bidirectional latency test
-- ✨ Edge node geolocation display
+1. Click **"Multi‑Node Compare"** – a modal appears.
+2. Enter other Worker node URLs (one per line).
+3. Click **"Start Test"**.
+4. Results are displayed in a table comparing latencies and statuses.
 
-**Architecture**:
-- 🏗️ Complete rewrite as Cloudflare Worker architecture
-- 🏗️ Integrated edge node geolocation
-- 🏗️ Implemented streaming API
 
-### v1.0.0 (2026-05-01)
+## ⚙️ Configuration & Customization
 
-- 🎉 Project initialization
-- 📡 Basic IP address detection and region validation
-- 🏗️ Cloudflare Worker basic runtime framework
+### Modifying Internationalization (i18n) Text
 
----
-
-## FAQ
-
-### Q1: 404 error after deployment?
-
-**A**: 
-1. Ensure you're using `_workers.js` (with underscore prefix), not `index.html`
-2. Check if Worker route configuration is correct
-3. Verify deployment command: `wrangler deploy --main _workers.js`
-
-### Q2: WebSocket connection fails?
-
-**A**: 
-1. Confirm Worker is deployed correctly
-2. Check if firewall allows WebSocket connections
-3. Check browser console for error messages
-4. Ensure client sends correct `Upgrade: websocket` header
-
-### Q3: How to lift rate limiting?
-
-**A**: The rate limit period is 60 seconds. Wait 60 seconds and it will automatically reset. The response includes a `Retry-After: 60` header.
-
-### Q4: Bandwidth test results are unstable?
-
-**A**: 
-1. Network conditions affect test results
-2. Take multiple tests and average the results
-3. Ensure no other high-bandwidth applications are running
-4. Use 1MB+ test file size for better accuracy
-
-### Q5: CPU test results vary significantly?
-
-**A**: Cloudflare Workers share CPU resources, so results may fluctuate. Take multiple tests and average the results.
-
-### Q6: How to modify rate limiting thresholds?
-
-**A**: Edit the `isRateLimited()` call in `_workers.js`:
+Edit the `i18n` object in the frontend JavaScript:
 
 ```javascript
-// Change to 100 requests/minute
-if (isRateLimited(clientIp, 100)) { ... }
+const i18n = {
+  'en': {
+    subtitle: 'Aurora Diagnostics · Real‑time Network Analysis',
+    // ...
+  },
+  'zh-CN': {
+    subtitle: '极光诊断 · 实时网络分析',
+    // ...
+  }
+}
 ```
 
-### Q7: Is IPv6 supported?
+### Adjusting Theme Styles
 
-**A**: Fully supported. The Worker automatically detects and displays both IPv4 and IPv6 addresses.
-
-### Q8: How to customize UI theme colors?
-
-**A**: Modify the CSS variables in the HTML template's `<style>` section:
+Modify CSS variables in `:root` and `[data-theme="light"]`:
 
 ```css
 :root {
-  --primary: #3b82f6;    /* Primary color */
-  --cyan: #06b6d4;       /* Cyan accent */
-  --purple: #8b5cf6;     /* Purple accent */
+  --bg-primary: #050510;
+  --text-primary: #f0f0f5;
+  --accent: #818cf8;
+  /* ... */
 }
 ```
 
-### Q9: What's the difference between static demo and production version?
+### Adding a New Diagnostic Tool
 
-**A**: 
-| Feature | Demo (index.html) | Production (_workers.js) |
-|---------|-------------------|--------------------------|
-| Deployment | None (static file) | Cloudflare Worker |
-| Data source | Simulated | Real measurements |
-| RTT monitoring | Simulated latency | Real network latency |
-| Geolocation | None | Edge node + ip-api |
-| Rate limiting | None | 60 requests/minute |
-| API endpoints | None | Complete API |
+1. Add a new button in the `.button-group` inside the HTML.
+2. Write the test function in JavaScript (`async function runXxxTest()`).
+3. Bind the button click event to that function.
+4. Use `showResult()` to display the outcome.
 
-### Q10: How to view Worker logs?
+### Extending Backend APIs
 
-**A**: 
-```bash
-# Real-time log viewing
-wrangler tail
+Add a new branch in the `handleRequest` main flow:
 
-# Filter error requests
-wrangler tail --filter "status:>=400"
+```javascript
+if (url.pathname === '/your-endpoint') {
+  // implement your logic
+  // apply the same security measures (CORS, rate limiting, same‑origin check)
+}
 ```
 
----
+### Integrating Another Fraud Scoring Service
 
-## Troubleshooting
+Modify the `getIpFraudScore` function to call your preferred API (e.g., IPQS, MaxMind):
 
-### View Worker Logs
-
-```bash
-# Real-time log viewing
-wrangler tail
-
-# Filter specific requests
-wrangler tail --filter "status:>=400"
-
-# JSON format output
-wrangler tail --format json
+```javascript
+async function getIpFraudScore(ip) {
+  const url = `https://your-api.com/ip/${ip}`;
+  // ...
+}
 ```
 
-### Common Error Codes
 
-| Status Code | Meaning | Solution |
-|-------------|---------|----------|
-| 429 | Too Many Requests | Wait 60 seconds and retry |
-| 404 | Not Found | Check URL path |
-| 426 | Upgrade Required | WebSocket needs correct Upgrade header |
-| 500 | Internal Server Error | Check Worker code |
-| 503 | Service Unavailable | Cloudflare temporary issue, retry later |
+## 🔒 Security
 
-### Debugging Commands
+### Implemented Security Measures
 
-```bash
-# Test rate limiting
-for i in {1..70}; do curl -s -o /dev/null -w "%{http_code}\n" https://your-worker.dev/health; done
+#### 1. Request Origin Restrictions
+- **Same‑Origin Navigation Check**: All sensitive endpoints use `isSameOriginNavigation` to prevent CSRF.
+- **CORS Whitelist**: Controlled by `ALLOWED_ORIGINS` environment variable.
 
-# Test parameter limits
-curl "https://your-worker.dev/speedtest?size=99999999"
+#### 2. Input Validation
+- All numeric parameters are clamped with `clampInt` and `safeNumber` to prevent overflow/resource exhaustion.
+- URL parameters enforce protocol (http/https) and domain whitelist.
+- Request body size limits (10MB for upload, 10KB for log).
+- `escapeForJS` and `escapeHTML` sanitize output to prevent XSS.
 
-# Test CSP headers
-curl -I https://your-worker.dev/ | grep -i "content-security-policy"
+#### 3. Rate Limiting
+- General: 60 requests per IP per minute.
+- CPU test: 3 requests per IP per minute.
+- Cleanup runs periodically to prevent memory leaks.
+
+#### 4. Security Headers
+```
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 ```
 
----
-
-## Contributing Guide
-
-### Contribution Process
-
-```bash
-# 1. Fork the project
-# 2. Clone locally
-git clone https://github.com/your-username/CF-workers-netdiag.git
-
-# 3. Create feature branch
-git checkout -b feature/amazing-feature
-
-# 4. Commit changes
-git add .
-git commit -m '✨ Add amazing feature'
-
-# 5. Push and create PR
-git push origin feature/amazing-feature
+#### 5. Content Security Policy (CSP)
+```
+default-src 'self';
+script-src 'self' 'nonce-<random>' https://cdnjs.cloudflare.com https://fonts.googleapis.com;
+style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com;
+font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com;
+connect-src 'self' https://ipapi.co https://api4.ipify.org ...;
 ```
 
-### Commit Message Format
+#### 6. External API Timeouts
+All external fetches use `AbortController` with timeouts (4‑5s) to avoid hanging.
 
-| Type | Icon | Description | Example |
-|------|------|-------------|---------|
-| feat | ✨ | New feature | `feat: add health check endpoint` |
-| fix | 🐛 | Bug fix | `fix: websocket timeout issue` |
-| docs | 📝 | Documentation | `docs: update API documentation` |
-| style | 🎨 | Code style | `style: update card hover effect` |
-| refactor | ♻️ | Code refactor | `refactor: extract common functions` |
-| perf | ⚡ | Performance | `perf: optimize concurrent test` |
-| test | ✅ | Testing | `test: add unit tests` |
-| chore | 🔧 | Chores | `chore: update wrangler config` |
-| security | 🔒 | Security | `security: add rate limiting` |
+### Security Recommendations
+
+- **Always set `ALLOWED_ORIGINS` in production** to restrict access.
+- **Keep your Worker updated** to the latest version for security patches.
+- **Monitor Worker logs** for unusual high‑frequency requests.
+- **Protect KV data**: ensure the KV namespace is only accessible by this Worker.
+
+
+## 🔧 Troubleshooting
+
+### Page is blank or fails to load
+1. Check Worker logs: Cloudflare Dashboard → Workers → select Worker → "Logs".
+2. Look for JavaScript errors.
+3. Verify that the entire code was copied without syntax errors.
+
+### Speed history shows "No records"
+1. Confirm `SPEED_HISTORY` KV is correctly bound.
+2. Check that the binding name matches exactly (case‑sensitive) in `wrangler.toml` or Dashboard.
+3. After first speed test, wait a moment and refresh.
+
+### WebSocket test fails
+1. Verify browser supports WebSocket.
+2. Check that the Worker responds to upgrade requests.
+3. Try incognito mode to rule out extensions.
+4. Corporate networks may block WebSocket connections.
+
+### IP fraud score shows "Unavailable"
+1. Test directly: visit `https://scamalytics.com/api/ip/YOUR_IP` in browser.
+2. Ensure your Worker can reach external APIs.
+3. Consider using an alternative fraud scoring service.
+
+### Theme switching not working
+1. Ensure localStorage is not disabled.
+2. Check that the `data-theme` attribute is correctly set.
+3. Clear cache and reload.
+
+### Rate limiting triggered (429)
+1. Check for automated scripts or abnormally high traffic.
+2. Consider adjusting the `maxRequests` parameter.
+3. Legitimate users should wait 60 seconds before retrying.
+
+
+## 🤝 Contributing
+
+We welcome all forms of contributions. Please read the full [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+### Ways to Contribute
+- **Report Bugs**: via [GitHub Issues](https://github.com/BlueDriftHK/CF-workers-netdiag/issues)
+- **Suggest Features**: use the Feature Request label
+- **Submit Code**: Fork → feature branch → Pull Request
 
 ### Code Standards
+- JavaScript: ES2020, 2‑space indent, single quotes, no semicolons.
+- HTML/CSS: semantic tags, kebab‑case class names, CSS variables in `:root`.
+- i18n: all user‑visible text must go into the `i18n` object with all three languages.
 
-- Use ES2020+ syntax
-- 2-space indentation
-- camelCase for variable names
-- UPPER_SNAKE_CASE for constants
-- Semicolons required
-- Single quotes for strings
-- Add necessary comments
-
-### Development Environment Setup
-
-```bash
-# 1. Install Wrangler
-npm install -g wrangler
-
-# 2. Login to Cloudflare
-wrangler login
-
-# 3. Clone the project
-git clone https://github.com/YOUR_USERNAME/CF-workers-netdiag.git
-cd CF-workers-netdiag
-
-# 4. Run locally
-wrangler dev --main _workers.js
-
-# 5. Visit http://localhost:8787
+### Commit Message Convention
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
+<type>(<scope>): <short description>
 
-### Testing Requirements
+[optional body]
+```
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`
 
-- New features must pass local testing
-- No impact on existing functionality
-- WebSocket connection test passes
-- Rate limiting mechanism works correctly
+### PR Review Criteria
+- Must pass security checks.
+- New features must include UI or API documentation.
+- i18n texts must be added for all three languages.
+- Must not break backward compatibility.
+
+
+## ❓ FAQ
+
+**Q: What is the relationship between NetSight Pro and Master M3U8 Terminal Pro?**
+A: NetSight Pro is a standalone network diagnostics module that was originally part of Master M3U8 Terminal Pro. It has been extracted and enhanced as an independent tool.
+
+**Q: What if I exceed the daily Worker request limit?**
+A: The free Cloudflare Workers plan offers 100,000 requests per day, which is sufficient for personal use. Upgrade to a paid plan if you need more.
+
+**Q: Can I restrict access to only myself?**
+A: Yes. Set `ALLOWED_ORIGINS` to your own domain, or implement an IP whitelist by checking the `cf-connecting-ip` header.
+
+**Q: How do I update to the latest version?**
+A: Pull the latest code from the repository and redeploy. With Wrangler, simply run `wrangler publish` again.
+
+**Q: Can I save the report as a file?**
+A: After copying the report, paste it into any text editor and save as `.md` or `.txt`.
+
+**Q: Does KV data expire?**
+A: Yes. Speed history has a 7‑day TTL, usage stats have a 30‑day TTL. Old entries are automatically purged.
+
+**Q: What happens if I don't bind SPEED_HISTORY KV?**
+A: The history and usage stats features gracefully degrade – they will show "No records" or "Waiting for first request". All other functions remain fully operational.
 
 ---
 
-## License
-
-This project is licensed under the **GNU General Public License v3.0**.
-
-| Item | Permission |
-|------|------------|
-| Commercial Use | ✅ Allowed |
-| Modification | ✅ Allowed |
-| Distribution | ✅ Allowed |
-| Source Code Disclosure | ✅ Required (after modification) |
-| Copyright Notice Retention | ✅ Required |
-| Patent Grant | ✅ Included |
-
-For the full license text, see the [LICENSE](https://github.com/BlueDriftHK/CF-workers-netdiag/blob/main/LICENSE) file.
-
----
-
-## Contact
-
-| Channel | Link |
-|---------|------|
-| GitHub Issues | [Submit Issue](https://github.com/BlueDriftHK/CF-workers-netdiag/issues) |
-| GitHub Discussions | [Discussion Forum](https://github.com/BlueDriftHK/CF-workers-netdiag/discussions) |
-| Chinese Wiki | [Full Documentation](https://github.com/BlueDriftHK/CF-workers-netdiag/wiki) |
-| English Wiki | [Full Documentation](https://github.com/BlueDriftHK/CF-workers-netdiag/wiki) |
-
----
-
-<p align="center">
-  <b>NetSight Pro</b><br>
-  Professional Network Diagnostic Tool Deployed on Cloudflare Workers Edge Nodes<br>
-  Real-time Monitoring · Multi-dimensional Testing · Sub-millisecond Response · Aurora Visual Design · Enterprise Security
-</p>
-
-<p align="center">
-  <b>Made with ❤️ by <a href="https://github.com/BlueDriftHK">BlueDriftHK</a></b>
-</p>
-
-<p align="center">
-  <b>GNU General Public License v3.0 · Open Source Freedom · Continuous Updates</b>
-</p>
+**NetSight Pro – Making network diagnostics as brilliant and efficient as the aurora.** 🌌
